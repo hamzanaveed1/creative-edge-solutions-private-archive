@@ -1,0 +1,179 @@
+---
+import '@fontsource-variable/figtree/wght.css';
+import '../styles/global.css';
+import font from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LogoSprite from '../components/LogoSprite.astro';
+import { company, socials } from '../data/site.js';
+
+const { title, description, path = Astro.url.pathname, contactHref, noindex = false, extraSchema = [] } = Astro.props;
+const clean = path.replace(/\.html$/, '').replace(/\/index$/, '/');
+const canonical = new URL(clean, Astro.site).href;
+const image = new URL('/og.png', Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: company.name,
+  description: company.summary,
+  url: new URL('/', Astro.site).href,
+  logo: new URL('/apple-touch-icon.png', Astro.site).href,
+  image,
+  email: company.email || undefined,
+  telephone: company.showPhone ? company.phone : undefined,
+  sameAs: socials.map((s) => s.url),
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fcfaf5" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Light is the brand's default. A visitor's own choice is applied before the first paint.
+      (() => {
+        const apply = () => {
+          let t = 'light';
+          try { if (localStorage.getItem('theme') === 'dark') t = 'dark'; } catch {}
+          document.documentElement.dataset.theme = t;
+          document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#111110' : '#fcfaf5';
+        };
+        apply();
+        window.__applyTheme = apply;
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    {extraSchema.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+  </head>
+  <body>
+    <LogoSprite />
+    <a class="skip" href="#main">Skip to content</a>
+    <Header contactHref={contactHref} path={clean} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<script>
+  document.querySelectorAll('[data-theme-toggle]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', next); } catch {}
+      (window as any).__applyTheme();
+      // Applied again in case storage is blocked and the choice could not be saved.
+      document.documentElement.dataset.theme = next;
+    }),
+  );
+
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const onScroll = () => {
+    header.classList.toggle('scrolled', scrollY > 4);
+    // Dark glass over the dark hero, light glass once the page below reaches the bar.
+    if (hero) header.classList.toggle('over-dark', hero.getBoundingClientRect().bottom > header.offsetHeight);
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Menus close when one of their links is followed, including links to the same page.
+  document.querySelectorAll<HTMLElement>('[popover]').forEach((menu) => {
+    menu.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) menu.hidePopover();
+    });
+  });
+
+  const year = document.querySelector('[data-year]');
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  // Highlight the menu entry for whichever home-page section is in the middle of the screen.
+  const navItems = [...document.querySelectorAll<HTMLElement>('.nav-desktop [data-nav]')];
+  if (location.pathname === '/' && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        const item = navItems.find((n) => n.dataset.nav === entry.target.id);
+        item?.toggleAttribute('data-active', entry.isIntersecting);
+      }),
+      { rootMargin: '-45% 0px -54% 0px' },
+    );
+    navItems.forEach((n) => {
+      const section = document.getElementById(n.dataset.nav!);
+      if (section) spy.observe(section);
+    });
+  }
+
+  // The glass lens in the menu rests on the current item and follows the pointer or keyboard.
+  const nav = document.querySelector<HTMLElement>('.nav-desktop');
+  const lens = nav?.querySelector<HTMLElement>('.nav-lens');
+  if (nav && lens) {
+    const panel = document.getElementById('services-panel');
+    let pointed: HTMLElement | null = null;
+    const place = () => {
+      const open = panel?.matches('[popover]:popover-open') ? nav.querySelector<HTMLElement>('[data-nav="services"]') : null;
+      const target = pointed ?? open ?? nav.querySelector<HTMLElement>('[data-active]');
+      if (!target?.offsetWidth) return lens.classList.remove('on');
+      // Appearing from hidden: show it in place rather than sliding in from the edge.
+      const appearing = !lens.classList.contains('on');
+      lens.classList.toggle('jump', appearing);
+      lens.style.width = `${target.offsetWidth}px`;
+      lens.style.transform = `translateX(${target.offsetLeft}px)`;
+      lens.classList.add('on');
+      if (appearing) { void lens.offsetWidth; lens.classList.remove('jump'); }
+    };
+    const point = (e: Event) => {
+      const item = (e.target as Element).closest<HTMLElement>('.nav-link');
+      if (item) { pointed = item; place(); }
+    };
+    const release = () => { pointed = null; place(); };
+    nav.addEventListener('pointerover', point);
+    nav.addEventListener('pointerleave', release);
+    nav.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) point(e); });
+    nav.addEventListener('focusout', release);
+    panel?.addEventListener('toggle', place);
+    new MutationObserver(place).observe(nav, { subtree: true, attributeFilter: ['data-active'] });
+    new ResizeObserver(place).observe(nav);
+    document.fonts.ready.then(place);
+    nav.classList.add('has-lens');
+  }
+
+  // Content below the fold fades up once, the first time it is scrolled to. Nothing is hidden
+  // without this script, when reduced motion is on, or if it is already on screen.
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reveal = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        // Also reveal anything already scrolled past, e.g. after jumping to an anchor.
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+          entry.target.classList.remove('pending');
+          reveal.unobserve(entry.target);
+        }
+      }),
+      { rootMargin: '0px 0px -6% 0px' },
+    );
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+      if (el.getBoundingClientRect().top > innerHeight) {
+        el.classList.add('pending');
+        reveal.observe(el);
+      }
+    });
+  }
+</script>

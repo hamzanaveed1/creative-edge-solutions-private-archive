@@ -1,0 +1,96 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { flagship, groups, services } from '../data/services.js';
+import { company } from '../data/site.js';
+
+const { contactHref = '/#contact', path = '/' } = Astro.props;
+const flagshipPath = `/services/${flagship.slug}`;
+const inServices = path.startsWith('/services/') && path !== flagshipPath;
+// The home and service pages open on a dark hero.
+const darkTop = path === '/' || path.startsWith('/services/');
+const others = groups.slice(1).flatMap((g) => g.services);
+const num = (service) => String(services.indexOf(service) + 1).padStart(2, '0');
+const links = [
+  ['reactivation', 'Reactivation', flagshipPath],
+  ['about', 'About', '/#about'],
+  ['contact', 'Contact', contactHref],
+];
+---
+
+<header class={`site-header${darkTop ? ' over-dark' : ''}`} data-header>
+  <div class="header-bar">
+    <Logo />
+    <nav class="nav-desktop" aria-label="Main">
+      <span class="nav-lens" aria-hidden="true"></span>
+      <button type="button" class="nav-link" popovertarget="services-panel" data-nav="services" data-active={inServices ? '' : undefined}>Services<Icon name="chevron" size={16} /></button>
+      {links.map(([id, label, href]) => <a class="nav-link" href={href} data-nav={id} data-active={href === path ? '' : undefined}>{label}</a>)}
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch color theme">
+        <span class="when-light"><Icon name="moon" /></span>
+        <span class="when-dark"><Icon name="sun" /></span>
+      </button>
+      <a class="btn btn-primary btn-sm header-cta" href={contactHref}>Book a call</a>
+      <button type="button" class="icon-btn menu-btn" popovertarget="mobile-menu" aria-label="Menu">
+        <span class="when-closed"><Icon name="menu" size={22} /></span>
+        <span class="when-open"><Icon name="close" size={22} /></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="services-panel" id="services-panel" popover>
+  <div class="services-panel-grid">
+    {groups.map((g) => (
+      <div>
+        <p class="panel-title">{g.name}</p>
+        <ul>
+          {g.services.map((s) => (
+            <li>
+              <a href={`/services/${s.slug}`} aria-current={path === `/services/${s.slug}` ? 'page' : undefined}>
+                <span class="menu-num" aria-hidden="true">{num(s)}</span>
+                <span class="panel-text"><strong>{s.name}</strong><span>{s.line}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div class="mobile-menu" id="mobile-menu" popover>
+  <nav class="mm-body" aria-label="Mobile">
+    <p class="mm-label">AI services</p>
+    {groups[0].services.map((s) => (
+      <a class="mm-link" href={`/services/${s.slug}`} aria-current={path === `/services/${s.slug}` ? 'page' : undefined}>
+        {s.name}
+      </a>
+    ))}
+    {/* The other services fold away, so the card stays small. */}
+    <details class="mm-more" open={others.some((s) => path === `/services/${s.slug}`)}>
+      <summary class="mm-link">More services<Icon name="chevron" size={16} /></summary>
+      {groups.slice(1).map((g) => (
+        <Fragment>
+          <p class="mm-label">{g.name}</p>
+          {g.services.map((s) => (
+            <a class="mm-link mm-sub" href={`/services/${s.slug}`} aria-current={path === `/services/${s.slug}` ? 'page' : undefined}>{s.name}</a>
+          ))}
+        </Fragment>
+      ))}
+    </details>
+    <div class="mm-rule"></div>
+    <a class="mm-link" href="/#about">About</a>
+    <a class="mm-link" href={contactHref}>Contact</a>
+    <button type="button" class="mm-link mm-theme" data-theme-toggle>
+      Switch color theme
+      <span class="when-light"><Icon name="moon" size={18} /></span>
+      <span class="when-dark"><Icon name="sun" size={18} /></span>
+    </button>
+    <div class="mm-actions">
+      <a class="btn btn-primary btn-sm" href={contactHref}>Book a call</a>
+      <a class="mm-wa" href={company.whatsapp} aria-label="Chat on WhatsApp"><Icon name="whatsapp" /></a>
+    </div>
+  </nav>
+</div>

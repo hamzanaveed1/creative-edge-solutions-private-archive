@@ -1,0 +1,14 @@
+---
+// Questions and answers as native disclosures, the first one open.
+import Icon from './Icon.astro';
+const { items } = Astro.props;
+---
+
+<div class="faq-list" data-reveal style="--d:1">
+  {items.map(([question, answer], i) => (
+    <details name="faq" open={i === 0}>
+      <summary><span>{question}</span><Icon name="chevron" size={20} /></summary>
+      <p>{answer}</p>
+    </details>
+  ))}
+</div>

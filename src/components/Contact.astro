@@ -1,0 +1,149 @@
+---
+import Icon from './Icon.astro';
+import { services, extraServiceOptions } from '../data/services.js';
+import { company, socials } from '../data/site.js';
+
+const {
+  title = 'Let’s talk about your business',
+  intro = 'Tell us what you sell and what you want more of. We’ll reply with our questions and next steps. Prefer to chat? Message us on WhatsApp.',
+  button = 'Send inquiry',
+  service = '',
+} = Astro.props;
+
+const options = [...services.map((s) => s.name), ...extraServiceOptions];
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div class="contact-info" data-reveal>
+      <h2 id="contact-title">{title}</h2>
+      <p>{intro}</p>
+      <ul class="channels">
+        <li><a href={company.whatsapp}><Icon name="whatsapp" /><span><small>WhatsApp</small>{company.showPhone ? company.phoneDisplay : 'Message us'}</span></a></li>
+        {company.showPhone && (
+          <li><a href={`tel:${company.phone}`}><Icon name="phone" /><span><small>Call</small>{company.phoneDisplay}</span></a></li>
+        )}
+        {company.email && (
+          <li><a href={`mailto:${company.email}`}><Icon name="mail" /><span><small>Email</small><span class="break">{company.email}</span></span></a></li>
+        )}
+      </ul>
+      <ul class="socials">
+        {socials.map((s) => <li><a href={s.url} aria-label={s.name}><Icon name={s.icon} /></a></li>)}
+      </ul>
+    </div>
+
+    <form class="form" action="https://api.web3forms.com/submit" method="POST" data-contact-form data-whatsapp={company.whatsapp}>
+      <input type="hidden" name="access_key" value={company.web3formsKey} />
+      <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required data-error="Enter your name." />
+        <p class="error" id="f-name-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" required data-error="Enter an email address like name@company.com." />
+        <p class="error" id="f-email-error" hidden></p>
+      </div>
+      <div class="field full">
+        <label for="f-phone">Phone, with country code <span class="optional">(optional)</span></label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+      </div>
+      <div class="field full">
+        <label for="f-service">Service</label>
+        <select id="f-service" name="service" required data-error="Choose a service, or “Other” if you are not sure.">
+          <option value="">Select a service</option>
+          {options.map((o) => <option value={o} selected={o === service}>{o}</option>)}
+        </select>
+        <p class="error" id="f-service-error" hidden></p>
+      </div>
+      <div class="field full">
+        <label for="f-message">What do you want to achieve?</label>
+        <textarea id="f-message" name="message" rows="5" required data-error="Tell us a little about the project."></textarea>
+        <p class="error" id="f-message-error" hidden></p>
+      </div>
+
+      <div class="form-actions full">
+        <button type="submit" class="btn btn-primary" data-submit>{button}</button>
+        <button type="button" class="btn btn-secondary" data-send-whatsapp hidden><Icon name="whatsapp" />Send on WhatsApp</button>
+      </div>
+      <p class="form-status full" role="status" aria-live="polite" data-status></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const $ = <T extends Element>(q: string) => form.querySelector<T>(q)!;
+    const fields = [...form.querySelectorAll<HTMLInputElement>('[data-error]')];
+    const status = $<HTMLElement>('[data-status]');
+    const submit = $<HTMLButtonElement>('[data-submit]');
+    const idle = submit.textContent;
+    const wa = $<HTMLButtonElement>('[data-send-whatsapp]');
+
+    form.noValidate = true;
+    wa.hidden = false;
+
+    const check = (field: HTMLInputElement | HTMLSelectElement, show = false) => {
+      const ok = field.checkValidity() && field.value.trim() !== '';
+      const error = document.getElementById(`${field.id}-error`)!;
+      if (ok) {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+        error.hidden = true;
+      } else if (show) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+        error.textContent = field.dataset.error!;
+        error.hidden = false;
+      }
+      return ok;
+    };
+    fields.forEach((f) => f.addEventListener('input', () => check(f)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bad = fields.filter((f) => !check(f, true));
+      if (bad.length) return bad[0].focus();
+
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      data.subject = `Website inquiry: ${data.service}`;
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      status.className = 'form-status full';
+      status.textContent = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const out = await res.json();
+        if (!out.success) throw new Error(out.message);
+        form.reset();
+        status.classList.add('ok');
+        status.textContent = 'Message sent. We will reply to the email you gave us.';
+      } catch {
+        status.classList.add('bad');
+        status.textContent = 'Your message was not sent. Try again, or use “Send on WhatsApp” to reach us directly.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = idle;
+      }
+    });
+
+    // Opens WhatsApp with whatever has been typed so far.
+    wa.addEventListener('click', () => {
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const lines = [
+        'Hello Creative Edge Solutions,',
+        d.name && `My name is ${d.name}.`,
+        d.service && `Service: ${d.service}`,
+        d.message,
+      ].filter(Boolean);
+      window.open(`${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+  }
+</script>

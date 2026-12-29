@@ -1,0 +1,22 @@
+---
+// Responsive AVIF/WebP from one original. `eager` is for the image at the top of a page.
+import { Picture } from 'astro:assets';
+import { photos } from '../data/photos.js';
+
+const { name, sizes, widths = [480, 800, 1200], alt, quality = 55, eager = false, class: className } = Astro.props;
+const photo = photos[name];
+---
+
+<Picture
+  src={photo.src}
+  alt={alt ?? photo.alt}
+  widths={widths}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  quality={quality}
+  class={className}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding={eager ? 'sync' : 'async'}
+  fetchpriority={eager ? 'high' : 'auto'}
+/>

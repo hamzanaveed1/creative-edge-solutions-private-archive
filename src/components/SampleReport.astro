@@ -1,0 +1,23 @@
+---
+// Shows the shape of a campaign report. The numbers are invented and must stay labelled as such.
+const rows = [
+  ['Eligible contacts', '2,000'],
+  ['Positive replies', '100'],
+  ['Appointments booked', '40'],
+  ['Jobs completed', '20'],
+];
+---
+
+<figure class="report" data-reveal style="--d:1">
+  <figcaption>
+    <strong>Sample campaign report</strong>
+    <span class="tag">Illustrative</span>
+  </figcaption>
+  <dl>
+    {rows.map(([label, value]) => (
+      <div><dt>{label}</dt><dd>{value}</dd></div>
+    ))}
+    <div><dt>Collected revenue</dt><dd class="muted">From your records</dd></div>
+  </dl>
+  <p>Made-up numbers to show the format. Not results, an average or a forecast.</p>
+</figure>

@@ -1,0 +1,17 @@
+---
+// The logo lockup, defined once per page and reused by <Logo />. The C and the name follow the
+// text colour, so they turn ivory on dark backgrounds.
+import { lockup, mark } from '../data/logo.js';
+---
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="lockup" viewBox={lockup.viewBox}>
+    <g transform={lockup.placeMark}>
+      <path fill="currentColor" d={mark.c} />
+      <path style="fill: var(--gold)" d={mark.top} />
+      <path style="fill: var(--gold)" d={mark.e} />
+    </g>
+    <path fill="currentColor" fill-rule="evenodd" d={lockup.word} />
+    <path style="fill: var(--gold)" fill-rule="evenodd" d={lockup.sub} />
+  </symbol>
+</svg>

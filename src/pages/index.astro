@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import SampleReport from '../components/SampleReport.astro';
+import { flagship, groups, services } from '../data/services.js';
+import { serviceContent } from '../data/service-content.js';
+import { company, home, about, faqs } from '../data/site.js';
+
+const num = (i) => String(i + 1).padStart(2, '0');
+const main = serviceContent[flagship.slug];
+const { example } = home.hero;
+---
+
+<Base title={home.title} description={home.description} path="/" contactHref="#contact">
+  <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="badge rise" style="--i:0">
+          <span class="badge-dot" aria-hidden="true"></span>
+          {home.hero.eyebrow}
+          <span class="badge-extra">{home.hero.reach}</span>
+        </p>
+        <h1 id="hero-title" class="rise" style="--i:1">{home.hero.title} <em>{home.hero.highlight}</em></h1>
+        <p class="lead rise" style="--i:2">{home.hero.lead}</p>
+        <div class="actions rise" style="--i:3">
+          <a class="btn btn-primary" href="#contact">Book a discovery call<Icon name="up" size={18} /></a>
+          <a class="btn btn-secondary" href={`/services/${flagship.slug}`}>See how it works<Icon name="up" size={18} /></a>
+        </div>
+        <ul class="points rise" style="--i:4">
+          {home.hero.points.map((point) => <li><Icon name="check" size={18} />{point}</li>)}
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="frame">
+          <figure class="edge-figure hero-figure">
+            <Photo name="hero" sizes="(min-width: 960px) 560px, 100vw" widths={[480, 760, 1000, 1200]} quality={62} eager />
+          </figure>
+        </div>
+        <div class="chat rise" style="--i:6">
+          <p class="chat-label">Example follow-up</p>
+          <p class="bubble out rise" style="--i:8"><span class="sr-only">Business: </span>{example.message}</p>
+          <p class="bubble in rise" style="--i:12"><span class="sr-only">Customer: </span>{example.reply}</p>
+          <p class="chat-done rise" style="--i:16"><Icon name="check" size={16} />{example.result}</p>
+        </div>
+      </div>
+    </div>
+    <nav class="wrap hero-index" aria-label="All services">
+      <ul>
+        {services.map((s, i) => (
+          <li class="rise" style={`--i:${5 + i}`}>
+            <a href={`/services/${s.slug}`} data-main={s === flagship ? '' : undefined}>
+              <span class="index-num" aria-hidden="true">{num(i)}</span>
+              {s.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+
+  <section class="section flagship" id="reactivation" aria-labelledby="reactivation-title">
+    <div class="wrap duo duo-center">
+      <div data-reveal>
+        <p class="eyebrow">{home.flagship.eyebrow}</p>
+        <h2 id="reactivation-title">{home.flagship.title}</h2>
+        <p class="statement">{home.flagship.intro}</p>
+        <ul class="segments">
+          {main.segments.map(([title, text]) => (
+            <li><h3>{title}</h3><p>{text}</p></li>
+          ))}
+        </ul>
+        <p class="small-note">{home.flagship.note}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={`/services/${flagship.slug}`}>Explore database reactivation<Icon name="arrow" size={18} /></a>
+        </div>
+      </div>
+      <SampleReport />
+    </div>
+  </section>
+
+  <section class="section on-dark" id="process" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="process-title">{home.steps.title}</h2>
+        <p>{home.steps.intro}</p>
+      </div>
+      <ol class="flow" style="--cols:5">
+        {main.steps.map(([title, text], i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="flow-num" aria-hidden="true">{num(i)}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section services" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="services-title">{home.services.title}</h2>
+        <p>{home.services.intro}</p>
+      </div>
+      {groups.map((g) => (
+        <div class="index-group">
+          <h3 class="eyebrow" data-reveal>{g.name}</h3>
+          <ul class="index">
+            {g.services.map((s) => (
+              <li data-reveal>
+                <a class="row" href={`/services/${s.slug}`}>
+                  <span class="row-num" aria-hidden="true">{num(services.indexOf(s))}</span>
+                  <span class="row-name">{s.name}</span>
+                  <span class="row-line">{s.line}</span>
+                  <span class="row-go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="duo duo-center">
+        <div data-reveal>
+          <h2 id="about-title">{about.title}</h2>
+          <p class="statement">{about.lead}</p>
+          <div class="prose-text"><p>{about.body}</p></div>
+        </div>
+        <figure class="edge-figure about-figure" data-reveal style="--d:2">
+          <Photo name="about" sizes="(min-width: 900px) 540px, 100vw" widths={[480, 760, 1040, 1400]} />
+        </figure>
+      </div>
+      <ul class="features reasons">
+        {about.reasons.map((reason, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <h3>{reason.title}</h3>
+            <p>{reason.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <h2 id="faq-title" data-reveal>Questions before you start</h2>
+      <Faq items={faqs} />
+    </div>
+  </section>
+
+  <Contact
+    title="Book a discovery call"
+    intro="Tell us about your business and what you want more of. We’ll reply with a few questions and suggest a time to talk. Prefer to chat? Message us on WhatsApp."
+    button="Request a call"
+  />
+</Base>

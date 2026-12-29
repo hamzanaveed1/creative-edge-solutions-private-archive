@@ -1,0 +1,45 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { services } from '../data/services.js';
+import { company, socials } from '../data/site.js';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-dark">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <Logo />
+      <p>{company.summary}</p>
+      <ul class="socials">
+        <li><a href={company.whatsapp} aria-label="WhatsApp"><Icon name="whatsapp" /></a></li>
+        {socials.map((s) => <li><a href={s.url} aria-label={s.name}><Icon name={s.icon} /></a></li>)}
+      </ul>
+    </div>
+    <nav aria-label="Services">
+      <h2>Services</h2>
+      <ul>{services.map((s) => <li><a href={`/services/${s.slug}`}>{s.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#process">How it works</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="footer-contact">
+      <h2>Contact</h2>
+      <ul>
+        {company.email && <li><a class="break" href={`mailto:${company.email}`}>{company.email}</a></li>}
+        <li><a href={company.whatsapp}>WhatsApp</a></li>
+        {company.showPhone && <li><a href={`tel:${company.phone}`}>{company.phoneDisplay}</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <p>© <span data-year>{year}</span> {company.name}. All rights reserved.</p>
+    <a href="/privacy">Privacy policy</a>
+  </div>
+</footer>

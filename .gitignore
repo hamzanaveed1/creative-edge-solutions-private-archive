@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.vercel
+.env*
+
+# Internal business documents stay off GitHub.
+*.docx
+*.pdf
+
+# Local snapshots of earlier designs and the old logo. Only the current logo files are kept.
+brand/*
+!brand/new-logo/
+
+# Large media that the site does not use.
+*.mp4

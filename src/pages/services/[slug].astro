@@ -1,0 +1,245 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import Photo from '../../components/Photo.astro';
+import SampleReport from '../../components/SampleReport.astro';
+import { services } from '../../data/services.js';
+import { serviceContent } from '../../data/service-content.js';
+import { company } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const others = services.filter((s) => s.slug !== service.slug);
+const content = serviceContent[service.slug];
+const num = (i) => String(i + 1).padStart(2, '0');
+const url = (path) => new URL(path, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.heading,
+    serviceType: service.name,
+    description: service.description,
+    url: url(`/services/${service.slug}`),
+    provider: { '@type': 'ProfessionalService', name: company.name, url: url('/') },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: url('/') },
+      { '@type': 'ListItem', position: 2, name: service.name, item: url(`/services/${service.slug}`) },
+    ],
+  },
+];
+---
+
+<Base
+  title={service.title}
+  description={service.description}
+  extraSchema={schema}
+  path={`/services/${service.slug}`}
+  contactHref="#contact"
+>
+  <section class="page-head on-dark" aria-labelledby="page-title" data-hero>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="wrap duo duo-center">
+      <div>
+        <nav class="crumbs rise" style="--i:0" aria-label="Breadcrumb">
+          <a href="/#services">Services</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{service.name}</span>
+        </nav>
+        <h1 id="page-title" class="rise" style="--i:1">{service.heading}</h1>
+        <p class="lead rise" style="--i:2">{service.intro}</p>
+        <div class="actions rise" style="--i:3">
+          <a class="btn btn-primary" href="#contact">{service.cta.label}<Icon name="up" size={18} /></a>
+          <a class="btn btn-secondary" href={company.whatsapp}><Icon name="whatsapp" />Chat on WhatsApp</a>
+        </div>
+      </div>
+      <div class="frame">
+        <figure class="edge-figure page-figure">
+          <Photo name={service.slug} alt="" widths={[640, 828, 1120, 1440]} sizes="(min-width: 960px) 560px, 100vw" eager />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section overview" aria-labelledby="overview-title">
+    <div class="wrap duo">
+      <div data-reveal>
+        <h2 id="overview-title">{content.overview.title}</h2>
+        <div class="prose-text large">
+          {content.overview.text.map((p) => <p>{p}</p>)}
+        </div>
+        {content.fact && !content.safeguards && (
+          <aside class="fact">
+            <p>{content.fact.text}</p>
+            <p class="fact-source">
+              Source: {content.fact.sources.map(([label, url], i) => (
+                <Fragment>{i > 0 && ' · '}<a href={url} rel="noopener">{label}</a></Fragment>
+              ))}
+            </p>
+          </aside>
+        )}
+      </div>
+      <div class="outcomes" data-reveal style="--d:1">
+        <h3 class="eyebrow">What you can expect</h3>
+        <ul>
+          {service.outcomes.map(([title, text]) => (
+            <li><h4>{title}</h4><p>{text}</p></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {content.segments && (
+    <section class="section who" aria-labelledby="who-title">
+      <div class="wrap duo">
+        <div data-reveal>
+          <h2 id="who-title">Who it helps</h2>
+          <ul class="segments">
+            {content.segments.map(([title, text]) => (
+              <li><h3>{title}</h3><p>{text}</p></li>
+            ))}
+          </ul>
+        </div>
+        <div class="fit" data-reveal style="--d:1">
+          <h3 class="eyebrow">A good fit if</h3>
+          <ul class="ticks">
+            {content.fit.map((line) => <li><Icon name="check" size={18} />{line}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section included" aria-labelledby="included-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="included-title">What’s included</h2>
+        <p>{service.summary}</p>
+      </div>
+      <ul class="features">
+        {content.included.map(([title, text], i) => (
+          <li data-reveal style={`--d:${i % 3}`}>
+            <span class="features-num" aria-hidden="true">{num(i)}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-dark" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="steps-title">How it works</h2>
+        <p>{content.stepsIntro ?? 'Four stages, from the first conversation to the finished work.'}</p>
+      </div>
+      <ol class="flow" style={`--cols:${content.steps.length}`}>
+        {content.steps.map(([title, text], i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="flow-num" aria-hidden="true">{num(i)}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {content.report && (
+    <section class="section report-section" aria-labelledby="report-title">
+      <div class="wrap duo duo-center">
+        <div data-reveal>
+          <h2 id="report-title">{content.report.title}</h2>
+          <p class="section-text">{content.report.text}</p>
+          <ul class="ticks ruled">
+            {content.report.points.map((line) => <li><Icon name="check" size={18} />{line}</li>)}
+          </ul>
+        </div>
+        <SampleReport />
+      </div>
+    </section>
+  )}
+
+  {content.pilot && (
+    <section class="section pilot" aria-labelledby="pilot-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2 id="pilot-title">Start with a paid pilot</h2>
+          <p>{content.pilot.text}</p>
+        </div>
+        <div class="duo">
+          <div data-reveal>
+            <h3 class="eyebrow">Included</h3>
+            <ul class="ticks ruled">
+              {content.pilot.included.map((line) => <li><Icon name="check" size={18} />{line}</li>)}
+            </ul>
+          </div>
+          <div data-reveal style="--d:1">
+            <h3 class="eyebrow">Not included</h3>
+            <ul class="ticks ruled out">
+              {content.pilot.excluded.map((line) => <li><Icon name="close" size={18} />{line}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {content.safeguards && (
+    <section class="section permission" aria-labelledby="permission-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2 id="permission-title">Permission and data come first</h2>
+          <aside class="fact">
+            <p>{content.fact.text}</p>
+            <p class="fact-source">
+              Source: {content.fact.sources.map(([label, href]) => <a href={href} rel="noopener">{label}</a>)}
+            </p>
+          </aside>
+        </div>
+        <ul class="features reasons">
+          {content.safeguards.map(([title, text], i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <h2 id="faq-title" data-reveal>Common questions</h2>
+      <Faq items={content.faqs} />
+    </div>
+  </section>
+
+  <Contact
+    title={service.cta.heading(service.quote)}
+    intro="Tell us about your business and what you want to achieve. We’ll reply with our questions and next steps."
+    service={service.name}
+    button={service.cta.button}
+  />
+
+  <nav class="wrap others" aria-labelledby="others-title">
+    <h2 id="others-title" class="eyebrow">Other services</h2>
+    <ul>
+      {others.map((s) => (
+        <li><a href={`/services/${s.slug}`}>{s.name}<Icon name="arrow" size={18} /></a></li>
+      ))}
+    </ul>
+  </nav>
+</Base>
