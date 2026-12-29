@@ -8,6 +8,7 @@ dist/
 # Internal business documents stay off GitHub.
 *.docx
 *.pdf
+reports/
 
 # Local snapshots of earlier designs and the old logo. Only the current logo files are kept.
 brand/*

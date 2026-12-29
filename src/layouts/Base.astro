@@ -5,23 +5,30 @@ import font from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.w
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LogoSprite from '../components/LogoSprite.astro';
-import { company, socials } from '../data/site.js';
+import { company, socials, home } from '../data/site.js';
 
-const { title, description, path = Astro.url.pathname, contactHref, noindex = false, extraSchema = [] } = Astro.props;
+const { title, description, path = Astro.url.pathname, contactHref, noindex = false, extraSchema = [], type = 'website', shareImage = '/og.png', shareAlt } = Astro.props;
 const clean = path.replace(/\.html$/, '').replace(/\/index$/, '/');
 const canonical = new URL(clean, Astro.site).href;
-const image = new URL('/og.png', Astro.site).href;
+const image = new URL(shareImage, Astro.site).href;
+const root = new URL('/', Astro.site).href;
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: company.name,
-  description: company.summary,
-  url: new URL('/', Astro.site).href,
-  logo: new URL('/apple-touch-icon.png', Astro.site).href,
-  image,
-  email: company.email || undefined,
-  telephone: company.showPhone ? company.phone : undefined,
-  sameAs: socials.map((s) => s.url),
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${root}#organization`,
+      name: company.name,
+      description: company.summary,
+      url: root,
+      logo: new URL('/icon-192.png', Astro.site).href,
+      image,
+      email: company.email || undefined,
+      telephone: company.showPhone ? company.phone : undefined,
+      sameAs: socials.map((s) => s.url),
+    },
+    { '@type': 'WebSite', '@id': `${root}#website`, url: root, name: company.name, inLanguage: 'en', publisher: { '@id': `${root}#organization` } },
+  ],
 };
 ---
 
@@ -33,7 +40,8 @@ const schema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={company.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -41,6 +49,7 @@ const schema = {
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt ?? `${company.name}: ${home.hero.title} ${home.hero.highlight}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fcfaf5" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -88,8 +97,10 @@ const schema = {
 
   const header = document.querySelector<HTMLElement>('[data-header]')!;
   const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const heroActions = hero?.querySelector<HTMLElement>('.actions');
   const onScroll = () => {
     header.classList.toggle('scrolled', scrollY > 4);
+    header.classList.toggle('past-hero', heroActions ? heroActions.getBoundingClientRect().bottom < header.offsetHeight : scrollY > 4);
     // Dark glass over the dark hero, light glass once the page below reaches the bar.
     if (hero) header.classList.toggle('over-dark', hero.getBoundingClientRect().bottom > header.offsetHeight);
   };
@@ -101,6 +112,15 @@ const schema = {
     menu.addEventListener('click', (e) => {
       if ((e.target as Element).closest('a')) menu.hidePopover();
     });
+  });
+
+  // "Home" and the logo scroll back to the top when you are already on the home page.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a[href="/"]');
+    if (!link || location.pathname !== '/' || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.replaceState(history.state, '', '/');
+    scrollTo({ top: 0 });
   });
 
   const year = document.querySelector('[data-year]');

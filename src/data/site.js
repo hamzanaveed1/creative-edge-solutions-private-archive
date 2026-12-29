@@ -15,6 +15,10 @@ export const company = {
   web3formsKey: 'cbd56273-7532-44d1-b38d-c55d2595dc48',
 };
 
+// A WhatsApp chat that opens with the first line already written.
+export const whatsappLink = (topic = 'your services') =>
+  `${company.whatsapp}?text=${encodeURIComponent(`Hello Creative Edge Solutions, I’d like to ask about ${topic}.`)}`;
+
 export const socials = [
   { name: 'LinkedIn', icon: 'linkedin', url: 'https://linkedin.com/company/creativeedgesolutions' },
   { name: 'Facebook', icon: 'facebook', url: 'https://facebook.com/creativeedgesolutions' },

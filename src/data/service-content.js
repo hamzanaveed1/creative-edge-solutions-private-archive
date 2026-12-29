@@ -6,6 +6,7 @@
 
 export const serviceContent = {
   'database-reactivation': {
+    calculator: true,
     overview: {
       title: 'The follow-up your team never gets to',
       text: [
@@ -75,7 +76,7 @@ export const serviceContent = {
       ['Consent is checked', 'An old record is not automatically one you may message. Uncertain records are left out.'],
       ['Opt-outs are honored', 'They take effect right away and stay on a suppression list.'],
       ['Data is kept small', 'Only what the campaign needs, seen by few people, then returned or deleted as agreed.'],
-      ['The rules apply', 'In the US that includes the TCPA and CAN-SPAM, and states may add more. Confirm with your own counsel.'],
+      ['The rules apply', 'In the US that includes the TCPA, CAN-SPAM and carrier registration for business texting, and states may add more. Confirm with your own counsel.'],
     ],
     fact: {
       text: 'In the US, the FCC has ruled that calls using AI-generated voices count as artificial-voice calls under the TCPA, so they need the person’s prior express consent unless an exemption applies.',
@@ -99,6 +100,18 @@ export const serviceContent = {
         'It does not replace your people. It covers the calls they cannot take, follows the rules you set and hands over anything that needs judgment.',
       ],
     },
+    whoTitle: 'When it helps',
+    segments: [
+      ['After hours', 'Evenings, weekends and holidays, when nobody is at the desk.'],
+      ['Busy periods', 'Peak season, when several people ring at once.'],
+      ['Out on jobs', 'Owners and technicians who cannot stop work to pick up.'],
+    ],
+    fit: [
+      'Calls go unanswered or end up in voicemail',
+      'Many of your bookings start with a phone call',
+      'You can set out your services, areas and booking rules',
+      'Someone can take over urgent or unusual calls',
+    ],
     included: [
       ['Call answering', 'A greeting in your business name, during and after working hours.'],
       ['Your answers', 'Set up with your services, hours, service area and common questions.'],

@@ -6,7 +6,12 @@ import { services } from '../data/services.js';
 <Base title="Page not found | Creative Edge Solutions" description="The page you asked for is not here." path="/404" noindex>
   <section class="wrap prose">
     <h1>This page isn’t here</h1>
-    <p>The address may have changed, or it may have a typo. Go to the <a href="/">home page</a>, or pick a service:</p>
+    <p>The address may have changed, or it may have a typo.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">Go to the home page</a>
+      <a class="btn btn-secondary" href="/#contact">Contact us</a>
+    </div>
+    <h2>Or pick a service</h2>
     <ul>
       {services.map((s) => <li><a href={`/services/${s.slug}`}>{s.name}</a></li>)}
     </ul>

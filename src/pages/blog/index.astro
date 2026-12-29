@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../data/posts.js';
+import { company } from '../../data/site.js';
+
+const [lead, ...posts] = await getPosts();
+const url = (p) => new URL(p, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `${company.name} blog`,
+    url: url('/blog'),
+    publisher: { '@id': `${url('/')}#organization` },
+    blogPost: [lead, ...posts].map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: url(`/blog/${p.id}`) })),
+  },
+];
+---
+
+<Base
+  title="Blog: AI, Websites, SEO & Marketing Advice | Creative Edge"
+  description="Short, plain guides on winning more customers: database reactivation, AI receptionists, websites, local SEO, social media and paid ads."
+  path="/blog"
+  contactHref="#contact"
+  extraSchema={schema}
+>
+  <section class="page-head post-head on-dark" aria-labelledby="page-title" data-hero>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow rise" style="--i:0">Blog</p>
+      <h1 id="page-title" class="rise" style="--i:1">Practical advice for winning more customers</h1>
+      <p class="lead rise" style="--i:2">Short, plain guides on AI follow-up, answering calls, websites, search and marketing. Read one in a few minutes and put it to work.</p>
+    </div>
+  </section>
+
+  <section class="section posts" aria-label="Articles">
+    <div class="wrap">
+      <PostCard post={lead} variant="large" />
+      <div class="post-grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+
+  <Contact />
+</Base>

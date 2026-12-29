@@ -1,5 +1,58 @@
 # Creative Edge Solutions: website audit and redesign plan
 
+## Latest: audit of the new site, and the blog (29 December 2026)
+
+Audited the new live site (10 pages): technical, search, design and wording. Lighthouse already
+scored 100 on every page, so the problems were things a score does not catch.
+
+### Found and fixed
+
+1. Dark theme turned the home hero photo black and white.
+2. On phones, no "Book a call" button once you scrolled past the top.
+3. A typo on the privacy page.
+4. The form offered a "360 Retainer Bundle" that was described nowhere. It and "Other" are now
+   "Not sure yet".
+5. Two security headers were missing (content security policy and permissions policy).
+6. Small accessibility and HTML faults.
+7. Little for a searcher to land on. The blog, the calculator and more on the AI receptionist page
+   address that.
+
+### Added
+
+- "Home" in the menu. The "Reactivation" button is gone; the service is still first under Services.
+- A blog at `/blog`: 11 short articles, at least one for each service and two on AI for business.
+  Each service page links to its articles.
+- A calculator on the database reactivation page. It multiplies the visitor's own numbers and says
+  it is not a forecast.
+- An optional business name on the form, and WhatsApp buttons that open with the service named.
+- Clearer search titles for the AI receptionist, mobile app and SEO pages.
+
+### Checked, on this computer
+
+Lighthouse 99 to 100 on the 14 pages tested without compression, and 100 on the four retested with
+it (load in 1.3 to 1.6 s). No accessibility violations from the automated checker, valid HTML, no
+broken internal links, and no sideways scroll at 14 widths. The form was tested with a stand-in for
+the mail service, so nothing was sent. Not tried on a real phone, or in Safari or Firefox.
+
+Article topics were chosen by judgement. No keyword volume tool was connected, so there is no data
+on how many people search for each.
+
+### Please confirm before or soon after publishing
+
+1. **Read the 11 articles.** They speak for your company (`src/content/blog/`).
+2. The privacy page now says how long inquiries are kept: "For as long as we need it to answer you
+   and to run any project that follows. You can ask us to delete it sooner."
+3. You sell an AI receptionist, and the promises listed further down are true.
+4. The LinkedIn, Facebook and Instagram links are your own pages. They load, but I could not confirm
+   who owns them, so please click each one.
+5. The WhatsApp number starts with +92 and visitors see it when the chat opens. A US or
+   international number would suit a global site better.
+6. Vercel's free Hobby plan is for non-commercial use. A business site needs the paid plan or
+   another host.
+7. Send one real message through the form and check that it arrives.
+
+## The first audit: the old site
+
 Audited site: https://creativeedgesolution.netlify.app (all 7 pages), 28 December 2026.
 Method: page source and scripts, Chrome screenshots at 1440px and 390px (emulated phone), Lighthouse 12.
 

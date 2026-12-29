@@ -11,6 +11,9 @@ import mobileApps from '../assets/photos/mobile-app-development.jpg';
 import socialMedia from '../assets/photos/social-media-marketing.jpg';
 import seo from '../assets/photos/seo.jpg';
 import performance from '../assets/photos/performance-marketing.jpg';
+import blogFollowUp from '../assets/photos/blog-follow-up.jpg';
+import blogAiBusiness from '../assets/photos/blog-ai-business.jpg';
+import blogAiTasks from '../assets/photos/blog-ai-tasks.jpg';
 
 export const photos = {
   'database-reactivation': { src: reactivation, alt: 'A contractor writing up an estimate on a clipboard' },
@@ -23,4 +26,7 @@ export const photos = {
   'social-media-marketing': { src: socialMedia, alt: 'A woman recording a video on a handheld camera' },
   'seo': { src: seo, alt: 'A hand on a laptop keyboard with a website open on screen' },
   'performance-marketing': { src: performance, alt: 'Campaign charts on a tablet, with notes being taken' },
+  'blog-follow-up': { src: blogFollowUp, alt: 'Hands typing a message on a laptop, seen from above' },
+  'blog-ai-business': { src: blogAiBusiness, alt: 'A woman working on a laptop in an office with sticky notes on the wall' },
+  'blog-ai-tasks': { src: blogAiTasks, alt: 'Two women planning together on a whiteboard' },
 };

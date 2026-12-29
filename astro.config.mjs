@@ -8,4 +8,6 @@ export default defineConfig({
   site: process.env.SITE_URL || (vercel && `https://${vercel}`) || process.env.URL || 'https://creativeedgesolution.netlify.app',
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Fonts stay as files: an embedded one would be blocked by the security policy in vercel.json.
+  vite: { build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) } },
 });

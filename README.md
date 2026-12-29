@@ -27,6 +27,28 @@ Open http://localhost:4321.
 The social sharing image (`public/og.png`) and the browser icons (`favicon.*`, `icon-192.png`,
 `apple-touch-icon.png`) are fixed pictures in `public/`. If the headline or logo changes, replace them.
 
+## Write a blog article
+
+Each article is one text file in `src/content/blog/`. Copy an existing one, rename it (the file name
+becomes the address, so `my-topic.md` is published at `/blog/my-topic`) and change the settings at the
+top and the text below them.
+
+| Setting | What it is |
+|---|---|
+| `title` | The headline on the page |
+| `seoTitle` | The title search engines show, 65 characters at most |
+| `description` | The summary on the card and in search results, 165 characters at most |
+| `category` | The small label above the title |
+| `service` | Optional. The article then appears on that service's page |
+| `cover` | The name of a photo listed in `src/data/photos.js` |
+| `date`, `updated` | When it was published and last changed |
+| `order` | Position in the list; 1 is the large one at the top |
+| `takeaways` | The "Key takeaways" box |
+| `faqs`, `sources` | Optional questions and links at the end |
+
+Write headings as `## Heading`; they make up the "In this article" list. If a setting is missing or
+too long, the build stops and says which. Do not use figures you cannot point to a source for.
+
 ## Your logo files
 
 `brand/new-logo/` holds the three pictures you sent and four vector (SVG) versions made from them:
@@ -54,7 +76,7 @@ Put your picture in `src/assets/photos/` with the same file name as the one it r
 at least 1600px wide), then update its description in `src/data/photos.js`. Smaller versions for
 phones are made automatically when the site is built.
 
-There are two photos on the home page (`hero.jpg` and `about.jpg`) and one on each service page. All have the logo's cut corner.
+There are two photos on the home page (`hero.jpg` and `about.jpg`), one on each service page and one on each blog article (some are shared). All have the logo's cut corner.
 The hero is shown in colour, the rest in black and white. The hero is
 deliberately an office with nobody in it. The current pictures are free stock photos (sources in `src/assets/photos/CREDITS.md`). The people
 in them are not your team or clients.

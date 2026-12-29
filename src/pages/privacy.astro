@@ -3,13 +3,14 @@ import Base from '../layouts/Base.astro';
 import { company } from '../data/site.js';
 ---
 
-<Base title="Privacy policy | Creative Edge Solutions" description="What this website collects and how it is used." path="/privacy">
+<Base title="Privacy policy | Creative Edge Solutions" description="How Creative Edge Solutions handles what you send through this website: what is collected, where it goes and how to have it deleted." path="/privacy">
   <article class="wrap prose">
     <h1>Privacy policy</h1>
+    <p class="updated">Last updated <time datetime="2026-12-29">December 29, 2026</time>.</p>
     <p>This page describes what happens to information you give us through this website.</p>
 
     <h2>What we collect</h2>
-    <p>Only what you type into the inquiry form: your name, email address, phone number if you give it, the service you are interested in, and your message.</p>
+    <p>Only what you type into the inquiry form: your name, email address, business name and phone number if you give them, the service you are interested in, and your message. The calculator on the database reactivation page works in your browser; its numbers are only sent if you include them in an inquiry.</p>
 
     <h2>How it reaches us</h2>
     <p>The form is delivered to our email inbox by <a href="https://web3forms.com">Web3Forms</a>, a form delivery service. If you choose “Send on WhatsApp”, your message goes through WhatsApp and its own privacy terms apply.</p>
@@ -17,12 +18,15 @@ import { company } from '../data/site.js';
     <h2>What we use it for</h2>
     <p>To answer your inquiry and discuss your project. We do not sell it.</p>
 
+    <h2>How long we keep it</h2>
+    <p>For as long as we need it to answer you and to run any project that follows. You can ask us to delete it sooner.</p>
+
     <h2>Cookies and tracking</h2>
-    <p>This website sets no advertising or analytics cookies. It saves your light or dark theme choice in your own browser. Our hosting provider may keep standard server logs.</p>
+    <p>This website sets no advertising or analytics cookies. It saves your light or dark theme choice in your own browser. Our hosting provider, Vercel, may keep standard server logs.</p>
 
     <h2>Your choices</h2>
     <p>
-      To see, correct or delete what you sent us,
+      To see, correct or delete what you sent us,{' '}
       {company.email
         ? <Fragment>email <a href={`mailto:${company.email}`}>{company.email}</a>.</Fragment>
         : <Fragment>message us on <a href={company.whatsapp}>WhatsApp</a>.</Fragment>}

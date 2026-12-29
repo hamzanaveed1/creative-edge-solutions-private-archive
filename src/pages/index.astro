@@ -15,7 +15,7 @@ const { example } = home.hero;
 ---
 
 <Base title={home.title} description={home.description} path="/" contactHref="#contact">
-  <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
+  <section class="hero on-dark" id="home" aria-labelledby="hero-title" data-hero>
     <div class="backdrop" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div>
@@ -76,6 +76,7 @@ const { example } = home.hero;
         <p class="small-note">{home.flagship.note}</p>
         <div class="actions">
           <a class="btn btn-primary" href={`/services/${flagship.slug}`}>Explore database reactivation<Icon name="arrow" size={18} /></a>
+          <a class="btn btn-secondary" href="/blog/follow-up-unsold-estimates">Read the follow-up guide</a>
         </div>
       </div>
       <SampleReport />

@@ -23,3 +23,6 @@ The people in them are not Creative Edge staff or clients. Do not caption them a
 | hero.jpg | https://pxhere.com/en/photo/9341 |
 | ai-receptionist.jpg | https://images.nappy.co/photo/77ZSlAKXxaOxfCbGms6UP.jpg |
 | database-reactivation.jpg | https://www.shopify.com/stock-photos/photos/construction-site-plans |
+| blog-follow-up.jpg | https://images.nappy.co/photo/-MO3sRn2IXaahtQ9HCOJY.jpg |
+| blog-ai-business.jpg (cropped) | https://images.nappy.co/photo/HEs9vFz1qGwdRtSGL4Wx-.jpg |
+| blog-ai-tasks.jpg | https://images.nappy.co/photo/h2ctf0uYaA1-KiqhJWNtI.jpg |

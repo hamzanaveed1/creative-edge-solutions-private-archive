@@ -1,0 +1,22 @@
+---
+// One article in a list. `large` is the lead article; `side` puts a small picture beside the text.
+import Photo from './Photo.astro';
+import { readingTime } from '../data/posts.js';
+
+const { post, variant = '', heading = 'h2' } = Astro.props;
+const Heading = heading;
+const sizes = variant === 'large' ? '(min-width: 800px) 640px, 100vw' : variant === 'side' ? '(min-width: 640px) 240px, 100vw' : '(min-width: 800px) 560px, 100vw';
+---
+
+<article class:list={['post-card', variant]} data-reveal>
+  <a href={`/blog/${post.id}`}>
+    <figure class="edge-figure">
+      <Photo name={post.data.cover} alt="" widths={[360, 560, 800, 1200]} sizes={sizes} />
+    </figure>
+    <div>
+      <p class="post-meta"><span>{post.data.category}</span><span>{readingTime(post)} min read</span></p>
+      <Heading>{post.data.title}</Heading>
+      <p class="post-summary">{post.data.description}</p>
+    </div>
+  </a>
+</article>

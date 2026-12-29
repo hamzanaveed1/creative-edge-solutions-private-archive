@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { services, extraServiceOptions } from '../data/services.js';
-import { company, socials } from '../data/site.js';
+import { company, socials, whatsappLink } from '../data/site.js';
 
 const {
   title = 'Let’s talk about your business',
@@ -19,7 +19,7 @@ const options = [...services.map((s) => s.name), ...extraServiceOptions];
       <h2 id="contact-title">{title}</h2>
       <p>{intro}</p>
       <ul class="channels">
-        <li><a href={company.whatsapp}><Icon name="whatsapp" /><span><small>WhatsApp</small>{company.showPhone ? company.phoneDisplay : 'Message us'}</span></a></li>
+        <li><a href={whatsappLink(service || undefined)}><Icon name="whatsapp" /><span><small>WhatsApp</small>{company.showPhone ? company.phoneDisplay : 'Message us'}</span></a></li>
         {company.showPhone && (
           <li><a href={`tel:${company.phone}`}><Icon name="phone" /><span><small>Call</small>{company.phoneDisplay}</span></a></li>
         )}
@@ -34,7 +34,7 @@ const options = [...services.map((s) => s.name), ...extraServiceOptions];
 
     <form class="form" action="https://api.web3forms.com/submit" method="POST" data-contact-form data-whatsapp={company.whatsapp}>
       <input type="hidden" name="access_key" value={company.web3formsKey} />
-      <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="checkbox" name="botcheck" class="trap" tabindex="-1" aria-hidden="true" />
 
       <div class="field">
         <label for="f-name">Name</label>
@@ -46,13 +46,17 @@ const options = [...services.map((s) => s.name), ...extraServiceOptions];
         <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" required data-error="Enter an email address like name@company.com." />
         <p class="error" id="f-email-error" hidden></p>
       </div>
-      <div class="field full">
+      <div class="field">
+        <label for="f-company">Business name <span class="optional">(optional)</span></label>
+        <input id="f-company" name="company" type="text" autocomplete="organization" />
+      </div>
+      <div class="field">
         <label for="f-phone">Phone, with country code <span class="optional">(optional)</span></label>
         <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
       </div>
       <div class="field full">
         <label for="f-service">Service</label>
-        <select id="f-service" name="service" required data-error="Choose a service, or “Other” if you are not sure.">
+        <select id="f-service" name="service" required data-error="Choose a service, or “Not sure yet”.">
           <option value="">Select a service</option>
           {options.map((o) => <option value={o} selected={o === service}>{o}</option>)}
         </select>
@@ -140,6 +144,7 @@ const options = [...services.map((s) => s.name), ...extraServiceOptions];
       const lines = [
         'Hello Creative Edge Solutions,',
         d.name && `My name is ${d.name}.`,
+        d.company && `Business: ${d.company}`,
         d.service && `Service: ${d.service}`,
         d.message,
       ].filter(Boolean);

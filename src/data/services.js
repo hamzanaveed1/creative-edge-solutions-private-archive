@@ -30,8 +30,8 @@ export const services = [
     group: 'AI',
     cta: call,
     quote: 'an AI receptionist',
-    title: 'AI Receptionist for Businesses | Creative Edge',
-    description: 'An AI receptionist that answers when your team cannot: takes details, books appointments by your rules and hands over to a person when it matters.',
+    title: 'AI Receptionist & Answering Service | Creative Edge',
+    description: 'An AI receptionist and answering service that picks up when your team cannot: takes details, books by your rules and hands over to a person when needed.',
     heading: 'An AI receptionist that answers when your team can’t',
     line: 'Answers calls, takes details and books when your team can’t.',
     intro: 'An AI assistant that answers your calls, takes down what the customer needs, books appointments by your rules and hands over to a person when it should.',
@@ -87,7 +87,7 @@ export const services = [
     group: 'Build',
     cta: quote,
     quote: 'your app',
-    title: 'Mobile App Development Services | Creative Edge',
+    title: 'iOS & Android App Development Services | Creative Edge',
     description: 'iPhone and Android app development with React Native, Flutter or native code: UI/UX design, backend, payments, notifications and store launch.',
     heading: 'Mobile app development for iOS and Android',
     line: 'iPhone and Android apps, from first version to store launch.',
@@ -125,7 +125,7 @@ export const services = [
     group: 'Grow',
     cta: quote,
     quote: 'SEO',
-    title: 'SEO Services | Creative Edge Solutions',
+    title: 'SEO Services: Technical, Local & Content | Creative Edge',
     description: 'SEO services: keyword research, on-page and technical fixes, blog content, local SEO and Google Business Profile, link building and monthly reports.',
     heading: 'SEO services that help customers find you',
     line: 'Get found on Google by people already searching for what you sell.',
@@ -167,4 +167,4 @@ export const groups = ['AI', 'Build', 'Grow'].map((name) => ({
 }));
 
 // Offered in the contact form's service list, in addition to the services above.
-export const extraServiceOptions = ['360 Retainer Bundle', 'Other'];
+export const extraServiceOptions = ['Not sure yet'];

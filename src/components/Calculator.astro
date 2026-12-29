@@ -1,0 +1,73 @@
+---
+// Plain multiplication on the visitor's own numbers. It must stay labelled as that: not a forecast.
+import Icon from './Icon.astro';
+---
+
+{/* Shown by the script below; without JavaScript there is nothing to calculate with. */}
+<section class="section calc-section" aria-labelledby="calc-title" data-calc hidden>
+  <div class="wrap duo duo-center">
+    <div>
+      <h2 id="calc-title">What could your old list be worth?</h2>
+      <p class="section-text">Put in your own numbers. This is simple multiplication, not a forecast or a promise: what comes back depends on your records, the permission you hold and how quickly your team replies.</p>
+      <p class="section-text">A paid pilot is how you find your real share.</p>
+    </div>
+    <div class="calc">
+      <div class="field">
+        <label for="c-contacts">Old estimates, leads and past customers</label>
+        <input id="c-contacts" type="number" inputmode="numeric" min="0" step="50" value="1000" data-contacts />
+      </div>
+      <div class="field">
+        <label for="c-value">Average value of one job, in US dollars</label>
+        <input id="c-value" type="number" inputmode="numeric" min="0" step="50" value="1500" data-value />
+      </div>
+      <div class="field">
+        <label for="c-rate">Share that books a job (your assumption)</label>
+        <div class="range">
+          <input id="c-rate" type="range" min="0.5" max="10" step="0.5" value="2" data-rate />
+          <output for="c-rate" data-rate-out>2%</output>
+        </div>
+      </div>
+      <dl aria-live="polite">
+        <div><dt>Jobs booked</dt><dd data-jobs>20</dd></div>
+        <div><dt>Revenue from those jobs</dt><dd data-revenue>$30,000</dd></div>
+      </dl>
+      <button type="button" class="btn btn-primary" data-discuss>Discuss these numbers<Icon name="arrow" size={18} /></button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const calc = document.querySelector<HTMLElement>('[data-calc]');
+  if (calc) {
+    const $ = <T extends Element>(q: string) => calc.querySelector<T>(q)!;
+    const contacts = $<HTMLInputElement>('[data-contacts]');
+    const value = $<HTMLInputElement>('[data-value]');
+    const rate = $<HTMLInputElement>('[data-rate]');
+    const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const number = (input: HTMLInputElement) => Math.max(0, Number(input.value) || 0);
+
+    const update = () => {
+      const jobs = Math.round((number(contacts) * number(rate)) / 100);
+      $('[data-rate-out]').textContent = `${rate.value}%`;
+      $('[data-jobs]').textContent = whole.format(jobs);
+      $('[data-revenue]').textContent = money.format(jobs * number(value));
+    };
+    calc.addEventListener('input', update);
+    update();
+    calc.hidden = false;
+
+    // Carries the two facts about the business (not the assumed share) into the inquiry form.
+    let written = '';
+    $('[data-discuss]').addEventListener('click', () => {
+      const message = document.querySelector<HTMLTextAreaElement>('#f-message');
+      if (message && (!message.value || message.value === written)) {
+        written = `We have about ${whole.format(number(contacts))} old estimates, leads and past customers, and an average job is worth about ${money.format(number(value))}. I’d like to talk about database reactivation.`;
+        message.value = written;
+        message.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      document.getElementById('contact')?.scrollIntoView();
+      document.querySelector<HTMLInputElement>('#f-name')?.focus({ preventScroll: true });
+    });
+  }
+</script>

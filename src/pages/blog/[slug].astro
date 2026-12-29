@@ -1,0 +1,144 @@
+---
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, readingTime, formatDate } from '../../data/posts.js';
+import { photos } from '../../data/photos.js';
+import { services } from '../../data/services.js';
+import { company } from '../../data/site.js';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
+const service = services.find((s) => s.slug === data.service);
+const updated = data.updated ?? data.date;
+
+// Three more to read: the same subject first, then whatever follows this one.
+const at = posts.indexOf(post);
+const after = [...posts.slice(at + 1), ...posts.slice(0, at)];
+const more = [...after.filter((p) => p.data.category === data.category), ...after.filter((p) => p.data.category !== data.category)].slice(0, 3);
+
+const path = `/blog/${post.id}`;
+const url = (p) => new URL(p, Astro.site).href;
+const share = await getImage({ src: photos[data.cover].src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.description,
+    datePublished: data.date.toISOString().slice(0, 10),
+    dateModified: updated.toISOString().slice(0, 10),
+    mainEntityOfPage: url(path),
+    image: url(share.src),
+    articleSection: data.category,
+    author: { '@type': 'Organization', name: company.name, url: url('/') },
+    publisher: { '@id': `${url('/')}#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: url('/') },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: url('/blog') },
+      { '@type': 'ListItem', position: 3, name: data.title, item: url(path) },
+    ],
+  },
+];
+---
+
+<Base title={data.seoTitle} description={data.description} path={path} contactHref="#contact" extraSchema={schema} type="article" shareImage={share.src} shareAlt={photos[data.cover].alt}>
+  <article>
+    <header class="page-head post-head article-head on-dark" data-hero>
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="wrap">
+        <nav class="crumbs rise" style="--i:0" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/blog">Blog</a>
+          <span aria-hidden="true">/</span>
+          <span>{data.category}</span>
+        </nav>
+        <h1 class="rise" style="--i:1">{data.title}</h1>
+        <p class="lead rise" style="--i:2">{data.description}</p>
+        <p class="post-meta rise" style="--i:3">
+          <span>By {company.name}</span>
+          <span>Updated <time datetime={updated.toISOString().slice(0, 10)}>{formatDate(updated)}</time></span>
+          <span>{readingTime(post)} min read</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="wrap post-cover">
+      <figure class="edge-figure">
+        <Photo name={data.cover} alt={photos[data.cover].alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1160px) 1160px, 100vw" eager />
+      </figure>
+    </div>
+
+    <div class="wrap post-layout">
+      <nav class="toc" aria-label="In this article">
+        <p class="eyebrow">In this article</p>
+        <ul>
+          {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          {data.faqs.length > 0 && <li><a href="#questions">Questions</a></li>}
+        </ul>
+      </nav>
+
+      <div class="post-body">
+        <aside class="takeaways" aria-label="Key takeaways">
+          <p class="eyebrow">Key takeaways</p>
+          <ul class="ticks">
+            {data.takeaways.map((line) => <li><Icon name="check" size={18} />{line}</li>)}
+          </ul>
+        </aside>
+
+        <div class="post-text"><Content /></div>
+
+        {data.faqs.length > 0 && (
+          <section class="faq" id="questions" aria-labelledby="questions-title">
+            <h2 id="questions-title">Common questions</h2>
+            <Faq items={data.faqs.map((f) => [f.q, f.a])} />
+          </section>
+        )}
+
+        {data.sources.length > 0 && (
+          <div class="sources">
+            <p class="eyebrow">Sources</p>
+            <ul>{data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>
+          </div>
+        )}
+
+        <div class="post-cta on-dark">
+          <p class="post-cta-title">Want this done for your business?</p>
+          <p>Tell us what you sell and where customers slip away. We’ll reply with questions and next steps.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#contact">Book a discovery call<Icon name="up" size={18} /></a>
+            {service && <a class="btn btn-secondary" href={`/services/${service.slug}`}>{service.name}</a>}
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="section more-posts" aria-labelledby="more-title">
+    <div class="wrap">
+      <h2 id="more-title">More articles</h2>
+      <div class="post-grid three">
+        {more.map((p) => <PostCard post={p} heading="h3" />)}
+      </div>
+    </div>
+  </section>
+
+  <Contact title="Book a discovery call" service={service?.name} button="Request a call" />
+</Base>
