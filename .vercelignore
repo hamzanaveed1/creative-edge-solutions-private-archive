@@ -1,0 +1,6 @@
+# Never upload these, even when deploying from this computer.
+*.docx
+*.pdf
+.env*
+brand
+AUDIT-AND-PLAN.md
