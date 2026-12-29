@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import Faq from '../components/Faq.astro';
+import HeroShowcase from '../components/HeroShowcase.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import SampleReport from '../components/SampleReport.astro';
@@ -11,7 +12,6 @@ import { company, home, about, faqs } from '../data/site.js';
 
 const num = (i) => String(i + 1).padStart(2, '0');
 const main = serviceContent[flagship.slug];
-const { example } = home.hero;
 ---
 
 <Base title={home.title} description={home.description} path="/" contactHref="#contact">
@@ -22,7 +22,6 @@ const { example } = home.hero;
         <p class="badge rise" style="--i:0">
           <span class="badge-dot" aria-hidden="true"></span>
           {home.hero.eyebrow}
-          <span class="badge-extra">{home.hero.reach}</span>
         </p>
         <h1 id="hero-title" class="rise" style="--i:1">{home.hero.title} <em>{home.hero.highlight}</em></h1>
         <p class="lead rise" style="--i:2">{home.hero.lead}</p>
@@ -36,15 +35,7 @@ const { example } = home.hero;
       </div>
       <div class="hero-visual">
         <div class="frame">
-          <figure class="edge-figure hero-figure">
-            <Photo name="hero" sizes="(min-width: 960px) 560px, 100vw" widths={[480, 760, 1000, 1200]} quality={62} eager />
-          </figure>
-        </div>
-        <div class="chat rise" style="--i:6">
-          <p class="chat-label">Example follow-up</p>
-          <p class="bubble out rise" style="--i:8"><span class="sr-only">Business: </span>{example.message}</p>
-          <p class="bubble in rise" style="--i:12"><span class="sr-only">Customer: </span>{example.reply}</p>
-          <p class="chat-done rise" style="--i:16"><Icon name="check" size={16} />{example.result}</p>
+          <HeroShowcase />
         </div>
       </div>
     </div>

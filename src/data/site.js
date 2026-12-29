@@ -30,8 +30,6 @@ export const home = {
     'Turn old leads and unclosed estimates into booked jobs with AI-powered database reactivation. Plus AI receptionists, websites, apps, branding and marketing.',
   hero: {
     eyebrow: 'AI-powered database reactivation',
-    // Shown beside the line above, on wider screens.
-    reach: 'Global agency',
     title: 'Turn your old leads into',
     highlight: 'booked jobs.',
     lead: 'Creative Edge follows up on your unclosed estimates, old inquiries and inactive customers, and passes interested replies to your team. You already paid to win their attention.',
