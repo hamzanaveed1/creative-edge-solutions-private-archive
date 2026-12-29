@@ -9,6 +9,7 @@ dist/
 *.docx
 *.pdf
 reports/
+social-media/
 
 # Local snapshots of earlier designs and the old logo. Only the current logo files are kept.
 brand/*

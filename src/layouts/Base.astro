@@ -25,7 +25,7 @@ const schema = {
       image,
       email: company.email || undefined,
       telephone: company.showPhone ? company.phone : undefined,
-      sameAs: socials.map((s) => s.url),
+      sameAs: socials.length ? socials.map((s) => s.url) : undefined,
     },
     { '@type': 'WebSite', '@id': `${root}#website`, url: root, name: company.name, inLanguage: 'en', publisher: { '@id': `${root}#organization` } },
   ],

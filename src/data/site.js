@@ -19,11 +19,10 @@ export const company = {
 export const whatsappLink = (topic = 'your services') =>
   `${company.whatsapp}?text=${encodeURIComponent(`Hello Creative Edge Solutions, I’d like to ask about ${topic}.`)}`;
 
-export const socials = [
-  { name: 'LinkedIn', icon: 'linkedin', url: 'https://linkedin.com/company/creativeedgesolutions' },
-  { name: 'Facebook', icon: 'facebook', url: 'https://facebook.com/creativeedgesolutions' },
-  { name: 'Instagram', icon: 'instagram', url: 'https://instagram.com/creativeedgesolutions' },
-];
+// Add each profile once it exists, for example:
+//   { name: 'LinkedIn', icon: 'linkedin', url: 'https://linkedin.com/company/your-page' },
+// The icons then appear in the footer and contact section. While the list is empty, none are shown.
+export const socials = [];
 
 export const home = {
   title: 'Database Reactivation & AI Agency | Creative Edge',
